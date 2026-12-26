@@ -14,10 +14,23 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - run: unzip -o maddy-island-app.zip
-      - run: gradle -p MaddyIsland assembleDebug
+      - name: Zip dhoondo aur build karo
+        run: |
+          ls -la
+          for z in *.zip; do
+            [ -f "$z" ] && unzip -oq "$z" -d unz
+          done
+          f=$(grep -rl "com.maddy.island" . --include=build.gradle | head -1)
+          if [ -z "$f" ]; then
+            echo "::error::Repository mein maddy-island-app.zip nahi hai. Use upload karo."
+            exit 1
+          fi
+          p=$(dirname "$(dirname "$f")")
+          gradle -p "$p" assembleDebug
+          mkdir -p out
+          cp "$p"/app/build/outputs/apk/debug/app-debug.apk out/
       - uses: actions/upload-artifact@v4
         with:
           name: maddy-island-apk
-          path: MaddyIsland/app/build/outputs/apk/debug/app-debug.apk
+          path: out/app-debug.apk
           
